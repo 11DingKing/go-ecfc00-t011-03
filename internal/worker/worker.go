@@ -29,8 +29,14 @@ func (w *Worker) Start(ctx context.Context) {
 	w.logger.Info("background worker started", "interval", w.interval)
 	ticker := time.NewTicker(w.interval)
 	defer ticker.Stop()
-	for range ticker.C {
-		w.runOnce()
+	for {
+		select {
+		case <-ctx.Done():
+			w.logger.Info("background worker stopped")
+			return
+		case <-ticker.C:
+			w.runOnce()
+		}
 	}
 }
 
